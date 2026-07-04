@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Man Bill Checker 😂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#6a11cb,#2575fc);overflow:hidden}
+.card{width:430px;max-width:95%;padding:28px;border-radius:20px;background:rgba(255,255,255,.15);backdrop-filter:blur(14px);color:#fff;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.hidden{display:none}
+input{width:100%;padding:14px;margin:18px 0;border:none;border-radius:10px;font-size:18px}
+button{padding:12px 26px;border:none;border-radius:10px;font-size:18px;cursor:pointer}
+.next,.no{background:#2ecc71;color:#fff}
+.yes{background:#e74c3c;color:#fff}
+#s4{position:relative;height:220px}
+#yesRun{position:absolute;left:35px;top:110px}
+#noBtn{position:absolute;right:35px;top:110px}
+#result{font-size:30px;font-weight:bold;line-height:1.6}
+.emoji{position:fixed;font-size:40px;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{0%{transform:translateY(-100px);opacity:0}20%{opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.confetti{position:fixed;width:10px;height:10px;animation:drop 3s linear forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+<div id="s1">
+<h2>💸 Today's Bill</h2>
+<input id="bill" type="number" placeholder="Enter today's bill">
+<button class="next" onclick="go2()">Next</button>
+</div>
+
+<div id="s2" class="hidden">
+<h2>👤 Who Paid?</h2>
+<input id="payer" placeholder="Example: A">
+<button class="next" onclick="go3()">Next</button>
+</div>
+
+<div id="s3" class="hidden">
+<h2 id="question"></h2><br>
+<button class="yes" onclick="asked()">Yes</button>
+<button class="no" onclick="good()">No</button>
+</div>
+
+<div id="s4" class="hidden">
+<h2>🤔 Do I Need To Pay?</h2>
+<button id="yesRun" class="yes">YES</button>
+<button id="noBtn" class="no" onclick="good()">NO</button>
+</div>
+
+<div id="result" class="hidden"></div>
+</div>
+
+<script>
+const errorSound=new Audio("erro.mp3"); // Put error.wav beside index.html
+let person="";
+
+function go2(){
+ if(!bill.value){alert("Enter bill.");return;}
+ s1.classList.add("hidden"); s2.classList.remove("hidden");
+}
+function go3(){
+ person=payer.value.trim();
+ if(!person){alert("Enter name.");return;}
+ question.innerHTML=`Did <b>${person}</b> ask for money?`;
+ s2.classList.add("hidden"); s3.classList.remove("hidden");
+}
+
+function playErrorSound(times=8){
+ let count=0;
+ function play(){
+   errorSound.pause();
+   errorSound.currentTime=0;
+   errorSound.play().catch(()=>{});
+   count++;
+   if(count<times){
+      setTimeout(play,350); // adjust to suit your sound length
+   }
+ }
+ play();
+}
+
+function asked(){
+ s3.classList.add("hidden");
+ playErrorSound(8);
+ emojiRain();
+ setTimeout(()=>s4.classList.remove("hidden"),2000);
+}
+
+function good(){
+ s3.classList.add("hidden");
+ s4.classList.add("hidden");
+ result.classList.remove("hidden");
+ result.innerHTML=`🏆<br>${person} is a <span style="color:yellow">GOOD MAN 😎</span><br><br>❤️ Thank You ❤️`;
+ confetti();
+}
+
+function emojiRain(){
+ const id=setInterval(()=>{
+   for(let i=0;i<70;i++){
+      const e=document.createElement("div");
+      e.className="emoji";
+      e.textContent="🖕";
+      e.style.left=Math.random()*innerWidth+"px";
+      document.body.appendChild(e);
+      setTimeout(()=>e.remove(),2000);
+   }
+ },50);
+ setTimeout(()=>clearInterval(id),2000);
+}
+
+function confetti(){
+ for(let i=0;i<180;i++){
+   const c=document.createElement("div");
+   c.className="confetti";
+   c.style.left=Math.random()*innerWidth+"px";
+   c.style.top="-10px";
+   c.style.background=`hsl(${Math.random()*360},100%,50%)`;
+   c.style.animationDuration=(2+Math.random()*2)+"s";
+   document.body.appendChild(c);
+   setTimeout(()=>c.remove(),4000);
+ }
+}
+
+const yes=document.getElementById("yesRun");
+const pos=[
+{left:20,top:100},{left:230,top:100},
+{left:20,top:160},{left:230,top:160},
+{left:125,top:60},{left:125,top:165}
+];
+let last=-1;
+yes.addEventListener("mouseenter",()=>{
+ let n;
+ do{n=Math.floor(Math.random()*pos.length)}while(n===last);
+ last=n;
+ yes.style.left=pos[n].left+"px";
+ yes.style.top=pos[n].top+"px";
+});
+</script>
+</body>
+</html>
